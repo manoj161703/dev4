@@ -1,0 +1,38 @@
+# docker-compose.yml
+version: "3.8"
+services:
+  add:
+    build: ./add_app
+    container_name: add
+    volumes:
+      - shared-data:/data
+    networks:
+      - appnet
+
+  summary:
+    build: ./summary_app
+    container_name: summary
+    volumes:
+      - shared-data:/data
+    networks:
+      - appnet
+
+  nginx:
+    image: nginx:stable
+    container_name: nginx
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8501:8501"
+    depends_on:
+      - add
+      - summary
+    networks:
+      - appnet
+
+volumes:
+  shared-data:
+    name: expense_shared_data
+
+networks:
+  appnet:
